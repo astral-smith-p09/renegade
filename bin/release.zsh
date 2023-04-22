@@ -14,7 +14,10 @@ aws ecr get-login-password --region $aws_region | \
 
 # Build the Docker image using buildkit for better caching
 export DOCKER_BUILDKIT=1
-docker build -t $image_name:$image_tag .
+docker build \
+    -t $image_name:$image_tag \
+    -f ./docker/release/Dockerfile \
+    .
 
 # Tag the Docker image for ECR
 docker tag $image_name:$image_tag $aws_account_id.dkr.ecr.$aws_region.amazonaws.com/$ecr_repository_name:$image_tag
@@ -22,4 +25,4 @@ docker tag $image_name:$image_tag $aws_account_id.dkr.ecr.$aws_region.amazonaws.
 # Push the Docker image to ECR
 docker push $aws_account_id.dkr.ecr.$aws_region.amazonaws.com/$ecr_repository_name:$image_tag
 
-echo "Success"
+echo "Successfully released production build"
