@@ -24,8 +24,8 @@ pub fn bench_apply_constraints(c: &mut Criterion) {
     let (witness_var, _) = witness.commit_witness(&mut rng, &mut prover);
     let statement_var = statement.commit_public(&mut prover);
 
-    let mut group = c.benchmark_group("constraint-generation");
-    group.bench_function(BenchmarkId::from_parameter(""), |b| {
+    let mut group = c.benchmark_group("valid_wallet_create");
+    group.bench_function(BenchmarkId::new("constraint-generation", ""), |b| {
         b.iter(|| {
             ValidWalletCreate::apply_constraints(
                 witness_var.clone(),
@@ -42,8 +42,8 @@ pub fn bench_prover(c: &mut Criterion) {
     // Build a witness and statement
     let (witness, statement) = create_default_witness_statement();
 
-    let mut group = c.benchmark_group("prover");
-    group.bench_function(BenchmarkId::from_parameter(""), |b| {
+    let mut group = c.benchmark_group("valid_wallet_create");
+    group.bench_function(BenchmarkId::new("prover", ""), |b| {
         b.iter(|| {
             let mut transcript = HashChainTranscript::new(b"test");
             let pc_gens = PedersenGens::default();
@@ -65,8 +65,8 @@ pub fn bench_verifier(c: &mut Criterion) {
     let (commitments, proof) =
         ValidWalletCreate::prove(witness, statement.clone(), prover).unwrap();
 
-    let mut group = c.benchmark_group("verifier");
-    group.bench_function(BenchmarkId::from_parameter(""), |b| {
+    let mut group = c.benchmark_group("valid_wallet_create");
+    group.bench_function(BenchmarkId::new("verifier", ""), |b| {
         b.iter(|| {
             let mut transcript = HashChainTranscript::new(b"test");
             let verifier = mpc_bulletproof::r1cs::Verifier::new(&pc_gens, &mut transcript);
