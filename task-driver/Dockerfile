@@ -6,9 +6,6 @@ FROM alpine AS sources
 COPY . .
 RUN rm -rf task-driver
 
-# Add a stage for the contract sources, we pull compiled artifacts out of this stage
-FROM renegade-contracts as contract-sources
-
 # Rust build stage
 FROM rust:1.63-slim-buster AS builder
 
@@ -62,8 +59,5 @@ COPY task-driver/src ./src
 COPY task-driver/integration ./integration
 
 RUN cargo build --quiet --test integration --features "integration"
-
-# Copy the contract artifacts from the contract-sources stage
-COPY --from=contract-sources /artifacts /artifacts
 
 CMD [ "cargo", "test" ]
