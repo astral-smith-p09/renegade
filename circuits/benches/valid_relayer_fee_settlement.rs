@@ -6,6 +6,7 @@
 
 use circuit_types::traits::{CircuitBaseType, SingleProverCircuit};
 use circuit_types::{balance::Balance, wallet::Wallet, PlonkCircuit};
+use circuits::test_helpers::wallet_with_random_balances;
 use circuits::zk_circuits::valid_relayer_fee_settlement::ValidRelayerFeeSettlement;
 use circuits::zk_circuits::valid_relayer_fee_settlement::{
     test_helpers::create_witness_statement, ValidRelayerFeeSettlementStatement,
@@ -43,23 +44,6 @@ where
     let sender_wallet = wallet_with_random_balances();
     let recipient_wallet = wallet_with_random_balances();
     create_witness_statement(&sender_wallet, &recipient_wallet)
-}
-
-/// Create a wallet with random zero'd balances
-pub fn wallet_with_random_balances<const MAX_BALANCES: usize, const MAX_FEES: usize>(
-) -> Wallet<MAX_BALANCES, MAX_FEES>
-where
-    [(); MAX_BALANCES + MAX_FEES]: Sized,
-{
-    let mut rng = thread_rng();
-    let mut wallet = Wallet::<MAX_BALANCES, MAX_FEES>::default();
-
-    for bal in wallet.balances.iter_mut() {
-        let mint = scalar_to_biguint(&Scalar::random(&mut rng));
-        *bal = Balance::new_from_mint(mint);
-    }
-
-    wallet
 }
 
 /// Benchmark constraint generation for the circuit
